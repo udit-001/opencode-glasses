@@ -1,0 +1,56 @@
+{
+  "name": "opencode-glasses",
+  "version": "0.2.0",
+  "description": "Dynamic visual-response skill for opencode. Registers vision subagents from OpenCode's configured image-capable models and teaches a text-only orchestrator to extract visual intent, design a task-specific JSON response template, and delegate to a vision subagent.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "SKILL.md",
+    "scripts",
+    "subagent-body.md",
+    "README.md"
+  ],
+  "scripts": {
+    "prebuild": "rm -rf dist",
+    "build": "bun build ./plugin.ts --outfile ./dist/index.js --target node --format esm --packages external",
+    "models": "node ./scripts/vision-models.mjs",
+    "prepublishOnly": "bun run build",
+    "postinstall": "node ./scripts/install-skill.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": [
+    "opencode",
+    "opencode-plugin",
+    "opencode-ai",
+    "vision",
+    "visual-judgment",
+    "image-analysis",
+    "screenshot",
+    "subagent",
+    "skill"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/udit-001/opencode-glasses.git"
+  },
+  "homepage": "https://github.com/udit-001/opencode-glasses#readme",
+  "bugs": {
+    "url": "https://github.com/udit-001/opencode-glasses/issues"
+  },
+  "peerDependencies": {
+    "@opencode-ai/plugin": "^1.4.7"
+  },
+  "devDependencies": {
+    "@opencode-ai/plugin": "^1.4.7",
+    "@types/node": "^26.2.0",
+    "typescript": "^7.0.2"
+  }
+}

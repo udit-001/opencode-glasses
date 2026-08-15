@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.playwright-mcp/
+bun.lockb
+
+# Local tooling state
+.pi/
+
+# Stray screenshots (not part of the published repo)
+docs/images/
+
+# Environment & credentials (never commit)
+.env
+.env.*
+*.local

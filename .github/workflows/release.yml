@@ -1,0 +1,53 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        run: bun install
+
+      - name: Build
+        run: bun run build
+
+      - name: Package release archive
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          PKG="dist-package/opencode-glasses"
+          mkdir -p "$PKG/scripts"
+          cp dist/index.js "$PKG/index.js"
+          cp SKILL.md subagent-body.md "$PKG/"
+          cp scripts/vision-models.mjs "$PKG/scripts/"
+          cat > "$PKG/package.json" <<EOF
+          {
+            "name": "opencode-glasses",
+            "version": "${TAG#v}",
+            "main": "./index.js",
+            "private": true,
+            "dependencies": {
+              "@opencode-ai/plugin": "^1.4.7"
+            }
+          }
+          EOF
+          tar -czf "opencode-glasses-${TAG}.tar.gz" -C dist-package opencode-glasses
+          cp "opencode-glasses-${TAG}.tar.gz" opencode-glasses-latest.tar.gz
+
+      - name: Create GitHub release
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            opencode-glasses-*.tar.gz \
+            --title "$GITHUB_REF_NAME" \
+            --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
